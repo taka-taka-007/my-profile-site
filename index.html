@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>プロフィール｜YourAlias</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap">
+    <h1 id="alias"></h1>
+    <p id="tagline" class="muted"></p>
+    <nav>
+      <a href="index.html">HOME</a>
+      <a href="quiz.html">クイズ</a>
+      <a href="#contact">連絡</a>
+    </nav>
+  </header>
+
+  <main class="wrap grid">
+    <section>
+      <h2>自己紹介</h2>
+      <p id="bio"></p>
+      <ul id="links" class="chips"></ul>
+    </section>
+
+    <section>
+      <h2>スキル</h2>
+      <ul id="skills" class="chips"></ul>
+    </section>
+
+    <section>
+      <h2>プロジェクト</h2>
+      <div id="projects" class="cards"></div>
+    </section>
+
+    <section id="contact">
+      <h2>連絡方法</h2>
+      <p class="muted">※メール直書きは避け、SNSのDMや問い合わせフォームサービスの利用を推奨。</p>
+      <ul id="contactList" class="chips"></ul>
+    </section>
+  </main>
+
+  <footer class="wrap muted small">
+    <p>© <span id="year"></span> <span id="aliasFoot"></span> — このサイトは個人情報の露出を最小化する方針です。</p>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    fetch("data/profile.json")
+      .then(r => r.json())
+      .then(profile => {
+        $("alias").textContent = profile.alias;
+        $("aliasFoot").textContent = profile.alias;
+        document.title = `プロフィール｜${profile.alias}`;
+        $("tagline").textContent = profile.tagline;
+        $("bio").textContent = profile.bio;
+
+        const linksUl = document.getElementById("links");
+        profile.links.forEach(l => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = l.url;
+          a.textContent = l.label;
+          a.rel = "noopener noreferrer";
+          a.target = "_blank";
+          li.appendChild(a);
+          linksUl.appendChild(li);
+        });
+
+        const skillsUl = document.getElementById("skills");
+        profile.skills.forEach(s => {
+          const li = document.createElement("li");
+          li.textContent = s;
+          skillsUl.appendChild(li);
+        });
+
+        const projectsDiv = document.getElementById("projects");
+        profile.projects.forEach(pj => {
+          const card = document.createElement("article");
+          card.className = "card";
+          const h3 = document.createElement("h3");
+          h3.textContent = pj.title;
+          const p = document.createElement("p");
+          p.textContent = pj.summary;
+          card.appendChild(h3);
+          card.appendChild(p);
+          if (pj.url) {
+            const a = document.createElement("a");
+            a.href = pj.url;
+            a.textContent = "詳細を見る";
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            card.appendChild(a);
+          }
+          projectsDiv.appendChild(card);
+        });
+
+        const contactUl = document.getElementById("contactList");
+        profile.contact.forEach(c => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = c.url;
+          a.textContent = c.label;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          li.appendChild(a);
+          contactUl.appendChild(li);
+        });
+      });
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
